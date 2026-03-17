@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+          (request.auth.token.email == "khalfan.yadoh1970@gmail.com" && request.auth.token.email_verified == true)
+        );
+    }
+
+    function isValidCar(data) {
+      return data.brand is string && data.brand.size() > 0 &&
+             data.model is string && data.model.size() > 0 &&
+             data.year is number && data.year > 1900 &&
+             data.price_start is number && data.price_start >= 0;
+    }
+
+    function isValidBooking(data) {
+      return data.customer_name is string && data.customer_name.size() > 0 &&
+             data.phone is string && data.phone.size() > 7 &&
+             data.car_id is string &&
+             data.date is string;
+    }
+
+    // Cars Collection
+    match /cars/{carId} {
+      allow read: if true; // Publicly readable for browsing
+      allow write: if isAdmin();
+    }
+
+    // Bookings Collection
+    match /bookings/{bookingId} {
+      allow create: if true; // Anyone can request a booking
+      allow read, update, delete: if isAdmin();
+    }
+    
+    // Users Collection (for roles)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAdmin();
+    }
+  }
+}

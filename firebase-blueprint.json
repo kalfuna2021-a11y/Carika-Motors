@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "Car": {
+      "title": "Car",
+      "description": "A vehicle available in the showroom",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "year": { "type": "number" },
+        "category": { "type": "string" },
+        "price_start": { "type": "number" },
+        "engine": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string" },
+            "horsepower": { "type": "number" },
+            "drive": { "type": "string" }
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": { "type": "string" },
+        "images": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "warranty": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string" },
+            "duration_months": { "type": "number" }
+          }
+        }
+      },
+      "required": ["id", "brand", "model", "year", "price_start"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A scheduled appointment for a car viewing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customer_name": { "type": "string" },
+        "phone": { "type": "string" },
+        "car_id": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customer_name", "phone", "car_id", "date"]
+    }
+  },
+  "firestore": {
+    "/cars/{carId}": {
+      "schema": "Car",
+      "description": "Collection of cars available in the showroom"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of customer bookings"
+    }
+  }
+}
